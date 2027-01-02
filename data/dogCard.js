@@ -358,7 +358,7 @@ function ancestorLookalikes(cardDog, all) {
 
 // An ancestor's automatic match: the same registry and registration number, both given.
 const sameRegistration = (cardDog, d) => !d.public_id && text(cardDog.registry) && text(cardDog.registrationNumber)
-  && lower(registryName(d.registry)) === lower(registryName(cardDog.registry)) && lower(d.registration_number) === lower(cardDog.registrationNumber);
+  && lower(registryName(d.registry, d.registration_number)) === lower(registryName(cardDog.registry, cardDog.registrationNumber)) && lower(d.registration_number) === lower(cardDog.registrationNumber);
 
 async function eventPlan(cardDog, existing) {
   const mine = existing ? await eventRepo.getForSubject('dog', existing.id, { includeArchived: true }) : [];

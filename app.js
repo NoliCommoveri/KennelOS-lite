@@ -288,7 +288,7 @@ async function boot() {
   if (editionFlags.fosterArrangement && !isReadOnly() && !getFosteredPupsMigrated()) {
     import('./data/fosteredPups.js').then((m) => m.migrateFosteredPups()).catch(moduleFailed);
   }
-  // Dogs saved with a registry's code ("KSS") get its name, once.
+  // Dogs saved with a registry's code ("KSS") get its name, and ancestors its country, once per list.
   if (!isReadOnly() && !getRegistryNamesFilled()) {
     import('./data/registryNames.js').then((m) => m.fillRegistryNames()).catch(moduleFailed);
   }

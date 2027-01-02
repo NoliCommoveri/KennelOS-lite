@@ -46,7 +46,7 @@ export const normReg = (r) => {
 
 const extraRegs = (d) => (Array.isArray(d?.additional_registrations) ? d.additional_registrations.filter(Boolean) : []);
 // By its name, so "KSS" and "Kinoloski Savez Republike Srbije" are one registry.
-const registryKey = (s) => registryName(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const registryKey = (s, number) => registryName(s, number).toLowerCase().replace(/[^a-z0-9]/g, '');
 
 // Every registration number a dog holds, as typed: the main one
 // (`registration_number`) first, then its additional registrations'.
@@ -58,7 +58,7 @@ export const dogRegistrationNumbers = (d) =>
 // lowercased letters and digits ('' when not given), the number `normReg`'d.
 export const dogRegistrations = (d) =>
   [{ registry: d?.registry, registration_number: d?.registration_number }, ...extraRegs(d)]
-    .map((r) => ({ registry: registryKey(r.registry), number: normReg(r.registration_number) }))
+    .map((r) => ({ registry: registryKey(r.registry, r.registration_number), number: normReg(r.registration_number) }))
     .filter((r) => r.number);
 
 // Its registration numbers' keys (`normReg`), each once.

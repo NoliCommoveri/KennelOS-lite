@@ -545,14 +545,16 @@ export function markFosteredPupsMigrated() {
   localStorage.setItem(KEYS.fosteredPupsMigrated, '1');
 }
 
-// Registry-names flag — set once this device's dogs have their registries' names in place
-// of their codes (data/registryNames.js). Cleared by Reset App.
+// Registry-names flag — the version of the registry list this device's dogs were last moved
+// onto: names in place of codes, and countries (data/registryNames.js). Raise REGISTRY_FILL
+// when codes are added to the list, and every device does it once more. Cleared by Reset App.
+const REGISTRY_FILL = 2;
 export function getRegistryNamesFilled() {
-  return localStorage.getItem(KEYS.registryNamesFilled) === '1';
+  return Number(localStorage.getItem(KEYS.registryNamesFilled)) >= REGISTRY_FILL;
 }
 
 export function markRegistryNamesFilled() {
-  localStorage.setItem(KEYS.registryNamesFilled, '1');
+  localStorage.setItem(KEYS.registryNamesFilled, String(REGISTRY_FILL));
 }
 
 // --- Guided tour (first-run wizard) -----------------------------------------

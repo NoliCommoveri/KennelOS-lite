@@ -9,12 +9,17 @@
 // (normCode), and always takes the whole code, so KC never matches KCC or KCU.
 //
 // Off the map on purpose (an unmapped code leaves the country blank):
-// - CKC: both the Canadian and the Continental Kennel Club
-// - KCSB: a third-party abbreviation, not the Kennel Club's own
+// - CKC by itself: both the Canadian and the Continental Kennel Club. With a number in the
+//   Canadian club's form it's Canada's (canadianCkc).
 // - Bahrain/Bolivia (K.C.B., KCB N, KCB A, KCB, LPB), Costa Rica (ACC, CR), Cuba
 //   (FCC, LGC) and FCG / F.C.G. (Georgia and Guatemala): rows the fact check
 //   couldn't place for certain
 // - single letters other than S (Sweden's old studbook code)
+//
+// On it though no club's own page gives the code (the owner, 2027-01-02): MEO (Hungary); KCR,
+// KCSB and TKB (the UK's registration and stud book numbers); FKK (Finland's, in Swedish); CCC
+// (Colombia, printed before LOC); HKSZ (Croatia, numbered as its HR dogs are). Read from the
+// initials, the numbers and the kennels on real pedigrees: registry facts doc, 1c.
 
 export const REGISTRY_COUNTRIES = Object.freeze({
   'South Africa': ['ZA'],
@@ -30,11 +35,13 @@ export const REGISTRY_COUNTRIES = Object.freeze({
   'Bosnia-Herzegovina': ['BHR'],
   Brazil: ['CBKC'],
   Bulgaria: ['PK', 'HPA', 'HPB'],
+  // No code of its own: CKC is another club's too (canadianCkc).
+  Canada: [],
   Chile: ['KCC'],
   China: ['CKU'],
   Cyprus: ['CYKC'],
-  Colombia: ['LOC'],
-  Croatia: ['HR', 'HUR'],
+  Colombia: ['LOC', 'CCC'],
+  Croatia: ['HR', 'HUR', 'HKSZ'],
   Denmark: ['DKK', 'DK', 'DKX-REG'],
   Egypt: ['EKF', 'EKF.R'],
   'El Salvador': ['ES-E', 'ES-F', 'ES-P'],
@@ -43,14 +50,14 @@ export const REGISTRY_COUNTRIES = Object.freeze({
   Spain: ['LOE', 'RRC'],
   Estonia: ['EST'],
   'United States': ['AKC', 'UKC'],
-  Finland: ['SF', 'FIN', 'FI', 'EJ', 'ER'],
+  Finland: ['SF', 'FIN', 'FI', 'EJ', 'ER', 'FKK'],
   France: ['LOF'],
   Georgia: ['GEO'],
   Ghana: ['KUG', 'KUG-AP'],
   Gibraltar: ['GKC'],
   Greece: ['BEA', 'BEK', 'GR-F', 'GR-N', 'BEA 1', 'BEA 2', 'BEA 3'],
   Honduras: ['ACH'],
-  Hungary: ['MET'],
+  Hungary: ['MET', 'MEO'],
   India: ['KCI'],
   Indonesia: ['INA'],
   Iran: ['IR', 'IRAPP'],
@@ -97,7 +104,7 @@ export const REGISTRY_COUNTRIES = Object.freeze({
   'Czech Republic': ['CMKU', 'ČLP', 'N Reg', 'Z Reg', 'P Reg', 'R CMKU', 'R ČLP'],
   // ACR is the national club, printed before its COR studbook code ("ACR COR A 56-17/140").
   Romania: ['COR', 'ACR'],
-  'United Kingdom': ['KC'],
+  'United Kingdom': ['KC', 'KCR', 'KCSB', 'TKB'],
   Russia: ['RKF', 'RKF R.'],
   'San Marino': ['LOSM', 'RISM'],
   // KSS (the Serbian kennel union) prints before the JR studbook code on Serbian
@@ -129,7 +136,8 @@ export const normCode = (code) => String(code ?? '').toUpperCase().replace(/\./g
 // 2027-01-01): the FCI's list of members (fci.be/en/members, read that day), less any
 // initials or translation after the name, and shortened for France and Finland. The United
 // Kingdom's is the club's own (The Royal Kennel Club since 2024). Left out: AKC and UKC,
-// known by their initials, and Jordan, which the list doesn't have.
+// known by their initials, and Jordan, which the list doesn't have. Canada's isn't an FCI member
+// and goes by its own name.
 export const REGISTRY_NAMES = Object.freeze({
   'South Africa': 'Kennel Union of Southern Africa',
   Albania: 'Federata Kinologjike e Shqiperise',
@@ -144,6 +152,7 @@ export const REGISTRY_NAMES = Object.freeze({
   'Bosnia-Herzegovina': 'Kinoloski Savez u Bosni i Hercegovini',
   Brazil: 'Confederacao Brasileira de Cinofilia',
   Bulgaria: 'Bulgarian National Federation of Cynology',
+  Canada: 'Canadian Kennel Club',
   Chile: 'Kennel Club de Chile',
   China: 'China Kennel Union',
   Cyprus: 'Cyprus Kennel Club',
@@ -244,14 +253,22 @@ for (const [country, codes] of Object.entries(REGISTRY_COUNTRIES)) {
   }
 }
 
+// "CKC" with a number as the Canadian Kennel Club writes them: two letters, then six or
+// seven digits ("CKC TL188410"). Any other CKC may be the Continental club's.
+const canadianCkc = (key, number) => key === 'CKC' && /^(CKC[\s#:.-]*)?[A-Z]{2}\d{6,7}$/i.test(String(number ?? '').trim());
+
 // A registry by its name: "KSS" or "JR" → "Kinoloski Savez Republike Srbije". Whatever
-// isn't on the list (AKC, UKC, CKC, one typed her own way) comes back as it was, trimmed.
-export const registryName = (text) => NAME_OF.get(lookupKey(text)) || String(text ?? '').trim();
+// isn't on the list (AKC, UKC, one typed her own way) comes back as it was, trimmed.
+// `number`, the registration number, tells which club a CKC is.
+export function registryName(text, number = '') {
+  const k = lookupKey(text);
+  return (canadianCkc(k, number) ? REGISTRY_NAMES.Canada : NAME_OF.get(k)) || String(text ?? '').trim();
+}
 
 // The country a registry code, or a registry's name, belongs to, or '' when it's not on the map.
-export function countryOfRegistry(code) {
+export function countryOfRegistry(code, number = '') {
   const k = lookupKey(code);
-  return (k && BY_CODE.get(k)) || '';
+  return (canadianCkc(k, number) ? 'Canada' : k && BY_CODE.get(k)) || '';
 }
 
 // ISO 3166 alpha-3 codes → country name, for the bracketed country an AKC

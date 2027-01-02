@@ -97,9 +97,9 @@ export function planImport({ files, existing = [], edits = {}, decisions = {}, h
       nodes.push({
         fileId: f.id, path, breed: f.breed || '',
         dog: {
-          ...d, ...e, registry: registryName(d.registry), notes: [...(d.notes || [])],
+          ...d, ...e, registry: registryName(d.registry, d.registration_number), notes: [...(d.notes || [])],
           titles: normalizeTitles('titles' in e ? e.titles : d.titles),
-          additional_registrations: (d.additional_registrations || []).map((r) => ({ ...r, registry: registryName(r.registry) })),
+          additional_registrations: (d.additional_registrations || []).map((r) => ({ ...r, registry: registryName(r.registry, r.registration_number) })),
           country_of_origin: 'country_of_origin' in e ? String(e.country_of_origin || '').trim() : o.country,
           imported: 'imported' in e ? !!e.imported : o.imported === 'ticked'
         },

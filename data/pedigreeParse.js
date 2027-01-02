@@ -219,7 +219,7 @@ const MAP_CODES = [...new Set(Object.values(REGISTRY_COUNTRIES).flat())]
     return { code, re: new RegExp(`^((?:${alts})-?)(?=[\\s./-]|\\d)`) };
   });
 // A registry code at the start of a line: one on the map, else 2–5 plain capitals
-// (a registry the map leaves out on purpose: CKC, KCSB…). → { code, rest } | null,
+// (a registry that isn't on the map: CKC…). → { code, rest } | null,
 // `code` as printed without a trailing dot or hyphen.
 function regCodeAt(t) {
   for (const { re } of MAP_CODES) {
@@ -235,7 +235,7 @@ function regCodeAt(t) {
 // A line that starts with another registry on the map ("KC AV01234501") is that
 // registry's, even when its number looks like an unslashed AKC one.
 // So is one under a code the map leaves out, when the line is just the code and the
-// number ("KCR AM00837701").
+// number ("NKC AM00837701").
 const UNMAPPED_RUN = /^(?!AKC\b|REG\b|NO\b)[A-Z]{2,5}\.?\s+[A-Z]{2}\d{8}$/;
 const leadsWithOtherReg = (t) => isOtherReg(t) && (UNMAPPED_RUN.test(t.trim())
   || (regCodeAt(t.trim()).mapped && normCode(regCodeAt(t.trim()).code) !== 'AKC'));
@@ -751,8 +751,8 @@ export function parsePedigree(segs, page) {
 //   importCountry the country it'd be imported from: its own, else its foreign
 //                 parent's (the sire's first)
 export function originSuggestions(dogs, home) {
-  const regCountries = (d) => [d?.registry, ...(d?.additional_registrations || []).map((r) => r.registry)]
-    .map((code) => countryOfRegistry(code)).filter(Boolean);
+  const regCountries = (d) => [d, ...(d?.additional_registrations || [])]
+    .map((r) => countryOfRegistry(r?.registry, r?.registration_number)).filter(Boolean);
   const facts = new Map();
   for (const [path, d] of dogs || []) {
     const cs = regCountries(d);

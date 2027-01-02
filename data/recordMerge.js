@@ -163,7 +163,7 @@ export function mergedChanges(kind, keep, drop, choices = {}) {
 // the other's, then either main registration with a number that isn't the one kept —
 // each once (same registry and number, `normReg`). null when nothing is added.
 function mergedRegistrations(keep, drop, changes) {
-  const key = (r) => `${registryName(r.registry).toLowerCase()}|${normReg(r.registration_number)}`;
+  const key = (r) => `${registryName(r.registry, r.registration_number).toLowerCase()}|${normReg(r.registration_number)}`;
   const mainOf = (r) => ({ registry: r.registry || '', registration_number: r.registration_number || '', registered_name: '' });
   const kept = { ...keep, ...changes };
   const seen = new Set([key(mainOf(kept))]);
